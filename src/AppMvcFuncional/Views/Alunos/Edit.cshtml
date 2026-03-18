@@ -1,0 +1,100 @@
+﻿@model AppMvcFuncional.Models.Aluno
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>Aluno</h4>
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <div class="form-group">
+                <label asp-for="Nome" class="control-label"></label>
+                <input asp-for="Nome" class="form-control" />
+                <span asp-validation-for="Nome" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="DataNascimento" class="control-label"></label>
+                <input asp-for="DataNascimento" type="date" class="form-control" />
+                <span asp-validation-for="DataNascimento" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Email" class="control-label"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            @* <div class="form-group">
+                <label asp-for="Avaliacao" class="control-label"></label>
+                <input asp-for="Avaliacao" class="form-control" />
+                <span asp-validation-for="Avaliacao" class="text-danger"></span>
+            </div> *@
+            <div class="form-group">
+                <label asp-for="Avaliacao" class="control-label"></label>
+
+                <!-- Campo hidden que será enviado -->
+                <input type="hidden" asp-for="Avaliacao" id="avaliacaoInput" class="form-control" />
+
+                <!-- Estrelas -->
+                <div id="stars">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <span class="fa fa-star star" data-value="@i" style="cursor:pointer;"></span>
+                    }
+                </div>
+
+                <span asp-validation-for="Avaliacao" class="text-danger"></span>
+            </div>
+            <div class="form-group form-check">
+                <label class="form-check-label">
+                    <input class="form-check-input" asp-for="Ativo" /> @Html.DisplayNameFor(model => model.Ativo)
+                </label>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+        const stars = document.querySelectorAll(".star");
+        const input = document.getElementById("avaliacaoInput");
+
+        let currentValue = @Model.Avaliacao;
+
+        function highlightStars(value) {
+            stars.forEach((star, index) => {
+                if (index < value) {
+                    star.classList.add("text-warning");
+                    star.classList.remove("text-secondary");
+                } else {
+                    star.classList.add("text-secondary");
+                    star.classList.remove("text-warning");
+                }
+            });
+        }
+
+        // Inicializa com valor atual
+        highlightStars(currentValue);
+
+        stars.forEach(star => {
+            star.addEventListener("click", function () {
+                const value = this.getAttribute("data-value");
+                input.value = value;
+                highlightStars(value);
+            });
+        });
+    </script>
+}
