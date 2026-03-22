@@ -10,7 +10,7 @@
 
 <div class="row">
     <div class="col-md-4">
-        <form asp-action="Edit">
+        <form asp-action="Edit" novalidate>
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
             <input type="hidden" asp-for="Id" />
             <div class="form-group">
@@ -18,21 +18,17 @@
                 <input asp-for="Nome" class="form-control" />
                 <span asp-validation-for="Nome" class="text-danger"></span>
             </div>
-            <div class="form-group">
+             <div class="form-group">
                 <label asp-for="DataNascimento" class="control-label"></label>
                 <input asp-for="DataNascimento" type="date" class="form-control" />
                 <span asp-validation-for="DataNascimento" class="text-danger"></span>
-            </div>
+                @* <small class="form-text text-muted">Formato: AAAA-MM-DD (ano com 4 dígitos)</small> *@
+            </div> 
             <div class="form-group">
                 <label asp-for="Email" class="control-label"></label>
                 <input asp-for="Email" class="form-control" />
                 <span asp-validation-for="Email" class="text-danger"></span>
             </div>
-            @* <div class="form-group">
-                <label asp-for="Avaliacao" class="control-label"></label>
-                <input asp-for="Avaliacao" class="form-control" />
-                <span asp-validation-for="Avaliacao" class="text-danger"></span>
-            </div> *@
             <div class="form-group">
                 <label asp-for="Avaliacao" class="control-label"></label>
 
@@ -56,14 +52,15 @@
             </div>
             <div class="form-group">
                 <input type="submit" value="Save" class="btn btn-primary" />
+                <a asp-action="Index" class="btn btn-warning">Voltar</a>
             </div>
         </form>
     </div>
 </div>
 
-<div>
+@* <div>
     <a asp-action="Index">Back to List</a>
-</div>
+</div> *@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
@@ -96,5 +93,57 @@
                 highlightStars(value);
             });
         });
+
+
+        //  // Validação adicional da data no cliente
+        // document.querySelector("form").addEventListener("submit", function(e) {
+        //     const dataInput = document.querySelector("#DataNascimento");
+        //     const dataValue = dataInput.value;
+
+        //     if (dataValue) {
+        //         // Valida formato da data (AAAA-MM-DD)
+        //         const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+        //         if (!dateRegex.test(dataValue)) {
+        //             e.preventDefault();
+        //             alert("Formato de data inválido. Use o formato AAAA-MM-DD (ano com 4 dígitos)");
+        //             return false;
+        //         }
+
+        //         // Extrai e valida o ano
+        //         const ano = parseInt(dataValue.split("-")[0]);
+        //         if (ano < 1900 || ano > 9999) {
+        //             e.preventDefault();
+        //             alert("O ano deve ter 4 dígitos (1900-9999)");
+        //             return false;
+        //         }
+
+        //         // Valida se a data não é futura
+        //         const dataSelecionada = new Date(dataValue);
+        //         const dataAtual = new Date();
+        //         if (dataSelecionada > dataAtual) {
+        //             e.preventDefault();
+        //             alert("A data de nascimento não pode ser futura");
+        //             return false;
+        //         }
+        //     }
+
+        //     return true;
+        // });
+
+        // // Validação em tempo real enquanto o usuário digita
+        // const dataInput = document.querySelector("#DataNascimento");
+        // if (dataInput) {
+        //     dataInput.addEventListener("change", function() {
+        //         const value = this.value;
+        //         if (value) {
+        //             const ano = parseInt(value.split("-")[0]);
+        //             if (ano < 1900 || ano > 9999) {
+        //                 this.setCustomValidity("O ano deve ter 4 dígitos (1900-9999)");
+        //             } else {
+        //                 this.setCustomValidity("");
+        //             }
+        //         }
+        //     });
+        // }
     </script>
 }
