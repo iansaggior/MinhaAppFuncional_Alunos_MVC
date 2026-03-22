@@ -18,10 +18,12 @@
                 <input asp-for="Nome" class="form-control" />
                 <span asp-validation-for="Nome" class="text-danger"></span>
             </div>
-            <div class="form-group">
+             <div class="form-group">
                 <label asp-for="DataNascimento" class="control-label"></label>
-                <input asp-for="DataNascimento" class="form-control" />
+                <input asp-for="DataNascimento" type="date" class="form-control"
+                       min="1900-01-01" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
                 <span asp-validation-for="DataNascimento" class="text-danger"></span>
+                @* <small class="form-text text-muted">Formato: AAAA-MM-DD (ano com 4 dígitos)</small> *@
             </div>
             <div class="form-group">
                 <label asp-for="Email" class="control-label"></label>
@@ -35,7 +37,16 @@
             </div>
             <div class="form-group">
                 <label asp-for="Avaliacao" class="control-label"></label>
-                <input asp-for="Avaliacao" class="form-control" />
+
+                <input type="hidden" asp-for="Avaliacao" id="avaliacaoInput" value="0" />
+
+                <div id="stars">
+                    @for (int i = 1; i <= 5; i++)
+                    {
+                        <span class="fa fa-star star text-secondary" data-value="@i" style="cursor:pointer;"></span>
+                    }
+                </div>
+
                 <span asp-validation-for="Avaliacao" class="text-danger"></span>
             </div>
             <div class="form-group form-check">
@@ -54,4 +65,84 @@
 
 @section Scripts {
     @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+
+    <script>
+        const stars = document.querySelectorAll(".star");
+        const input = document.getElementById("avaliacaoInput");
+
+        let currentValue = 0;
+
+        function highlightStars(value) {
+            stars.forEach((star, index) => {
+                if (index < value) {
+                    star.classList.add("text-warning");
+                    star.classList.remove("text-secondary");
+                } else {
+                    star.classList.add("text-secondary");
+                    star.classList.remove("text-warning");
+                }
+            });
+        }
+
+        stars.forEach(star => {
+            star.addEventListener("click", function () {
+                const value = parseInt(this.getAttribute("data-value"));
+                input.value = value;
+                highlightStars(value);
+            });
+        });
+
+
+
+         // Validação adicional da data no cliente
+        document.querySelector("form").addEventListener("submit", function(e) {
+            const dataInput = document.querySelector("#DataNascimento");
+            const dataValue = dataInput.value;
+
+            if (dataValue) {
+                // Valida formato da data (AAAA-MM-DD)
+                const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
+                if (!dateRegex.test(dataValue)) {
+                    e.preventDefault();
+                    alert("Formato de data inválido. Use o formato AAAA-MM-DD (ano com 4 dígitos)");
+                    return false;
+                }
+
+                // Extrai e valida o ano
+                const ano = parseInt(dataValue.split("-")[0]);
+                if (ano < 1900 || ano > 9999) {
+                    e.preventDefault();
+                    alert("O ano deve ter 4 dígitos (1900-9999)");
+                    return false;
+                }
+
+                // Valida se a data não é futura
+                const dataSelecionada = new Date(dataValue);
+                const dataAtual = new Date();
+                if (dataSelecionada > dataAtual) {
+                    e.preventDefault();
+                    alert("A data de nascimento não pode ser futura");
+                    return false;
+                }
+            }
+
+            return true;
+        });
+
+        // Validação em tempo real enquanto o usuário digita
+        const dataInput = document.querySelector("#DataNascimento");
+        if (dataInput) {
+            dataInput.addEventListener("change", function() {
+                const value = this.value;
+                if (value) {
+                    const ano = parseInt(value.split("-")[0]);
+                    if (ano < 1900 || ano > 9999) {
+                        this.setCustomValidity("O ano deve ter 4 dígitos (1900-9999)");
+                    } else {
+                        this.setCustomValidity("");
+                    }
+                }
+            });
+        }
+    </script>
 }

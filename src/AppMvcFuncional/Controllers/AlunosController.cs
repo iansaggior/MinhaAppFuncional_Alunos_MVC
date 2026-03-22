@@ -58,14 +58,36 @@ namespace AppMvcFuncional.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create([Bind("Id,Nome,DataNascimento,Email,EmailConfirmacao,Avaliacao,Ativo")] Aluno aluno)
         {
+            if (await EmailExisteAsync(aluno.Email))
+            {
+                ModelState.AddModelError("Email", "Este email já está cadastrado. Por favor, utilize outro email.");
+            }
+
             if (ModelState.IsValid)
             {
+                aluno.DataNascimento = DateTime.SpecifyKind(aluno.DataNascimento, DateTimeKind.Utc);
                 _context.Add(aluno);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
             return View(aluno);
         }
+
+        private async Task<bool> EmailExisteParaOutroAlunoAsync(string? email, int id)
+        {
+            if (string.IsNullOrEmpty(email))
+                return false;
+
+            return await _context.Aluno.AnyAsync(a => a.Email == email && a.Id != id);
+        }
+        private async Task<bool> EmailExisteAsync(string? email)
+        {
+            if (string.IsNullOrEmpty(email))
+                return false;
+
+            return await _context.Aluno.AnyAsync(a => a.Email == email);
+        }
+
 
         // GET: Alunos/Edit/5
         [Route("editar/{id:int}")]
@@ -98,10 +120,16 @@ namespace AppMvcFuncional.Controllers
 
             ModelState.Remove("EmailConfirmacao");
 
+            if (await EmailExisteParaOutroAlunoAsync(aluno.Email, aluno.Id))
+            {
+                ModelState.AddModelError("Email", "Este email já está cadastrado. Por favor, utilize outro email.");
+            }
+
             if (ModelState.IsValid)
             {
                 try
                 {
+                    aluno.DataNascimento = DateTime.SpecifyKind(aluno.DataNascimento, DateTimeKind.Utc);
                     _context.Update(aluno);
                     await _context.SaveChangesAsync();
                 }
